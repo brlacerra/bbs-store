@@ -1,0 +1,57 @@
+-- MySQL dump 10.13  Distrib 8.0.42, for Win64 (x86_64)
+--
+-- Host: 127.0.0.1    Database: bbs_store
+-- ------------------------------------------------------
+-- Server version	5.5.5-10.4.32-MariaDB
+
+/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
+/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
+/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
+/*!50503 SET NAMES utf8 */;
+/*!40103 SET @OLD_TIME_ZONE=@@TIME_ZONE */;
+/*!40103 SET TIME_ZONE='+00:00' */;
+/*!40014 SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0 */;
+/*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
+/*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
+/*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
+
+--
+-- Table structure for table `_prisma_migrations`
+--
+
+DROP TABLE IF EXISTS `_prisma_migrations`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `_prisma_migrations` (
+  `id` varchar(36) NOT NULL,
+  `checksum` varchar(64) NOT NULL,
+  `finished_at` datetime(3) DEFAULT NULL,
+  `migration_name` varchar(255) NOT NULL,
+  `logs` text DEFAULT NULL,
+  `rolled_back_at` datetime(3) DEFAULT NULL,
+  `started_at` datetime(3) NOT NULL DEFAULT current_timestamp(3),
+  `applied_steps_count` int(10) unsigned NOT NULL DEFAULT 0,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `_prisma_migrations`
+--
+
+LOCK TABLES `_prisma_migrations` WRITE;
+/*!40000 ALTER TABLE `_prisma_migrations` DISABLE KEYS */;
+INSERT INTO `_prisma_migrations` VALUES ('3ad4ba14-6285-4bba-963b-9c601f1ecb51','8a30d563bed578ce2303468028f0ebc449c211c8d0d70b6b43a79be5b7cb79d6','2025-09-09 13:43:49.814','20250909134349_add_order_items_backrelation',NULL,NULL,'2025-09-09 13:43:49.578',1),('4f547b6b-2f38-421e-ae86-e5e21dabf9e6','98231da8dc00b2e52a13d9b16a016a80d95a29906158eda27d26598b5616074b','2025-09-07 21:10:26.718','20250907211026_init_user',NULL,NULL,'2025-09-07 21:10:26.694',1),('555eaabd-0ae1-4203-af34-9a70ebaf6e44','ae7aae4b838dbbdf71f273727ffa7a46e22f8b3021951bb1270393e7f6f7f37b','2025-09-11 00:30:43.906','20250911003043_add_car_galery',NULL,NULL,'2025-09-11 00:30:43.827',1),('7c334d53-f576-4c33-b948-870b3e91c0cd','3785d8279eb11aa30a7b4b81562da085ef3fb0af0297d9bbcce89a22397ebe58','2025-09-08 12:36:56.292','20250908123656_add_adress_model',NULL,NULL,'2025-09-08 12:36:56.222',1),('a48846c4-47bd-4f77-811e-a0d8ff2eeda5','9240beca4e9be1299f92836fa2e00f39fcda245f05e7661008b1796412c01155','2025-09-09 03:10:41.445','20250909031041_nex_auth_update',NULL,NULL,'2025-09-09 03:10:41.346',1),('dfde19ca-b831-4fbf-a95e-2757ba91afce','b5bbb214abcb8eb4089b4b5eb5e968bcb4d66927840bcc55f789e12581af3fbb','2025-09-08 13:50:41.750','20250908135041_wheels_initial',NULL,NULL,'2025-09-08 13:50:41.552',1),('edbcb7c4-8c5a-42ab-ab9a-d8ce3aee6028','4d243f9cab433069e8244d4ce857abaf7e25900c3dd8e24afc58c5dba03ec939','2025-09-09 00:01:37.957','20250909000137_add_cart_backrelations',NULL,NULL,'2025-09-09 00:01:37.742',1),('f952a1dd-26e5-43f0-8aa7-d5dc43b6d8dd','23450664ff6aa2e174f2533e457bac14c9d4fc1f284b0a387e88202b462a6d9e','2025-09-09 12:29:53.026','20250909122952_cart_user_unique',NULL,NULL,'2025-09-09 12:29:53.008',1),('fb45874c-3444-4fe2-9a55-8aa6a7c40144','949dc00bd5575e131a95f042fd7fb0cbf9fe364ad950c738ec793279a34615ec','2025-09-07 23:31:55.579','20250907233155_add_phone_notify_fields',NULL,NULL,'2025-09-07 23:31:55.567',1);
+/*!40000 ALTER TABLE `_prisma_migrations` ENABLE KEYS */;
+UNLOCK TABLES;
+/*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
+
+/*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
+/*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
+/*!40014 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS */;
+/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
+/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
+/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+/*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
+
+-- Dump completed on 2025-09-10 23:52:09

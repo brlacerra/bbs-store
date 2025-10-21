@@ -1,0 +1,350 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+// --- adições necessárias p/ NextAuth ---
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String  @map("user_id")
+  type              String
+  provider          String
+  providerAccountId String  @map("provider_account_id")
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@map("accounts")
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique @map("session_token")
+  userId       String   @map("user_id")
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sessions")
+}
+
+model VerificationToken {
+  identifier String
+  token      String
+  expires    DateTime
+
+  @@unique([identifier, token])
+  @@map("verification_tokens")
+}
+
+// --- ajuste leve no seu User (opcional: image) ---
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique @db.VarChar(255)
+  passwordHash  String    @map("password_hash") @db.VarChar(72)
+  name          String?   @db.VarChar(120)
+  image         String?
+  role          UserRole  @default(USER)
+  isActive      Boolean   @default(true)
+  emailVerified DateTime?
+
+  phone         String?   @db.VarChar(32)
+  notifyOptIn   Boolean   @default(false) @map("notify_opt_in")
+  notifyOptInAt DateTime? @map("notify_opt_in_at")
+
+  // relações
+  addresses Address[]
+  carts     Cart[]
+
+  // checkout
+  orders Order[] // <— ADICIONADO
+
+  // relações do NextAuth
+  accounts Account[]
+  sessions Session[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Address {
+  id         String  @id @default(cuid())
+  userId     String
+  label      String? @db.VarChar(40) // "Casa", "Trabalho"...
+  recipient  String? @db.VarChar(120) // destinatário (opcional)
+  phone      String? @db.VarChar(32)
+  street     String  @db.VarChar(160)
+  number     String? @db.VarChar(20)
+  complement String? @db.VarChar(80)
+  district   String? @db.VarChar(80) // bairro
+  city       String  @db.VarChar(80)
+  state      String  @db.VarChar(40)
+  postalCode String  @db.VarChar(20)
+  country    String  @default("BR") @db.VarChar(2)
+  isDefault  Boolean @default(false)
+
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // back-relation para pedidos que usam este endereço
+  orders Order[] // <— ADICIONADO
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId, isDefault])
+}
+
+enum WheelCategory {
+  PERFORMANCE
+  MOTORSPORT
+  UTILITY
+  CLASSIC
+}
+
+enum ManufacturingTech {
+  FORJADA
+  FLOW_FORMING
+  FUNDICAO
+}
+
+enum ImageAngle {
+  FRONT
+  DIAGONAL
+}
+
+model Wheel {
+  id              Int               @id @default(autoincrement())
+  name            String
+  slug            String            @unique
+  category        WheelCategory
+  manufacturing   ManufacturingTech
+  basePrice       Decimal           @db.Decimal(10, 2) // preço base por tecnologia
+  nominalWeightKg Decimal?          @db.Decimal(5, 2) // peso “de referência”; pode variar por tamanho
+  techDescription String? // texto sobre tecnologia de fabricação
+  description     String? // descrição geral do produto
+
+  finishes WheelFinish[]
+  sizes    WheelSize[]
+  images   WheelImage[]
+
+  cartItems CartItem[]
+
+  // Asset 3D opcional
+  threeDAssetId Int?
+  threeDAsset   ThreeDAsset? @relation(fields: [threeDAssetId], references: [id])
+
+  // (opcional) back-relation se quiser consultar de que pedidos vieram — não necessário
+  orderItems OrderItem[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  Car       Car[]
+}
+
+model WheelFinish {
+  id        Int      @id @default(autoincrement())
+  wheelId   Int
+  wheel     Wheel    @relation(fields: [wheelId], references: [id])
+  name      String // ex: "Preto Fosco", "Prata", "Dourado"
+  hex       String? // opcional para UI
+  priceAdj  Decimal? @db.Decimal(10, 2)
+  isDefault Boolean  @default(false)
+
+  images    WheelImage[]
+  cartItems CartItem[]
+}
+
+model WheelSize {
+  id         Int        @id @default(autoincrement())
+  wheelId    Int
+  wheel      Wheel      @relation(fields: [wheelId], references: [id])
+  diameterIn Int // 19, 20, ...
+  widthIn    Decimal?   @db.Decimal(4, 1) // opcional (ex: 8.5)
+  priceAdj   Decimal?   @db.Decimal(10, 2)
+  weightKg   Decimal?   @db.Decimal(5, 2)
+  isDefault  Boolean    @default(false)
+  cartItems  CartItem[]
+
+  @@unique([wheelId, diameterIn, widthIn])
+}
+
+model WheelImage {
+  id        Int          @id @default(autoincrement())
+  wheelId   Int
+  wheel     Wheel        @relation(fields: [wheelId], references: [id])
+  finishId  Int? // opcional: imagem específica de um acabamento
+  finish    WheelFinish? @relation(fields: [finishId], references: [id])
+  angle     ImageAngle
+  url       String
+  alt       String?
+  // Ordenação e destaque
+  sort      Int          @default(0)
+  isPrimary Boolean      @default(false)
+}
+
+model ThreeDAsset {
+  id        Int      @id @default(autoincrement())
+  fileUrl   String // ex: /models/bbs_lm.glb
+  preview   String? // thumb
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  wheels Wheel[]
+}
+
+model Cart {
+  id        Int        @id @default(autoincrement())
+  user      User?      @relation(fields: [userId], references: [id], onDelete: SetNull)
+  userId    String?
+  sessionId String?    @unique
+  items     CartItem[]
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  @@unique([userId]) // carrinho único por usuário
+}
+
+model CartItem {
+  id       Int          @id @default(autoincrement())
+  cart     Cart         @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  cartId   Int
+  wheel    Wheel        @relation(fields: [wheelId], references: [id], onDelete: Cascade)
+  wheelId  Int
+  finish   WheelFinish? @relation(fields: [finishId], references: [id], onDelete: SetNull)
+  finishId Int?
+  size     WheelSize?   @relation(fields: [sizeId], references: [id], onDelete: SetNull)
+  sizeId   Int?
+  quantity Int          @default(1)
+
+  @@unique([cartId, wheelId, finishId, sizeId]) // mescla itens iguais
+}
+
+// =====================
+// ===   Checkout    ===
+// =====================
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  SHIPPED
+  DELIVERED
+}
+
+model Order {
+  id        Int         @id @default(autoincrement())
+  userId    String
+  addressId String
+  status    OrderStatus @default(PENDING)
+
+  // Totais
+  subtotal     Decimal @db.Decimal(10, 2)
+  shippingCost Decimal @db.Decimal(10, 2)
+  importTax    Decimal @db.Decimal(10, 2) // fictício
+  icms         Decimal @db.Decimal(10, 2) // fictício
+  handlingFee  Decimal @db.Decimal(10, 2) // taxa fixa fictícia
+  total        Decimal @db.Decimal(10, 2)
+  currency     String  @default("BRL")
+
+  // Metadados de checkout
+  shippingMethod String
+  paymentMethod  String
+
+  // Relações
+  user    User    @relation(fields: [userId], references: [id], onDelete: Restrict)
+  address Address @relation(fields: [addressId], references: [id], onDelete: Restrict)
+
+  items    OrderItem[]
+  payment  Payment?
+  shipment Shipment?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([addressId])
+}
+
+model OrderItem {
+  id      Int @id @default(autoincrement())
+  orderId Int
+  wheelId Int
+
+  // Snapshot de produto
+  name      String
+  qty       Int
+  unitPrice Decimal @db.Decimal(10, 2)
+
+  // Snapshots de variações (texto livre p/ histórico)
+  sizeText   String?
+  finishName String?
+
+  // Relações
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  wheel Wheel @relation(fields: [wheelId], references: [id], onDelete: Restrict)
+
+  @@index([orderId])
+}
+
+model Payment {
+  id          Int     @id @default(autoincrement())
+  orderId     Int     @unique
+  method      String // "credit_card" | "pix" | "boleto" | "transfer"
+  status      String  @default("not_charged") // mock
+  externalRef String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+}
+
+model Shipment {
+  id           Int     @id @default(autoincrement())
+  orderId      Int     @unique
+  method       String
+  trackingCode String?
+  status       String  @default("label_pending")
+  etaMinDays   Int?
+  etaMaxDays   Int?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+}
+
+model Car {
+  id        Int        @id @default(autoincrement())
+  name      String
+  year      Int
+  // cada carro na galeria estará vinculado a uma roda específica
+  wheelId   Int
+  wheel     Wheel      @relation(fields: [wheelId], references: [id])
+  images    CarImage[]
+  createdAt DateTime   @default(now())
+}
+
+model CarImage {
+  id        Int      @id @default(autoincrement())
+  url       String
+  carId     Int
+  car       Car      @relation(fields: [carId], references: [id])
+  createdAt DateTime @default(now())
+}

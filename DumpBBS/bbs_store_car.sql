@@ -1,0 +1,56 @@
+-- MySQL dump 10.13  Distrib 8.0.42, for Win64 (x86_64)
+--
+-- Host: 127.0.0.1    Database: bbs_store
+-- ------------------------------------------------------
+-- Server version	5.5.5-10.4.32-MariaDB
+
+/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
+/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
+/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
+/*!50503 SET NAMES utf8 */;
+/*!40103 SET @OLD_TIME_ZONE=@@TIME_ZONE */;
+/*!40103 SET TIME_ZONE='+00:00' */;
+/*!40014 SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0 */;
+/*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
+/*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
+/*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
+
+--
+-- Table structure for table `car`
+--
+
+DROP TABLE IF EXISTS `car`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `car` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `name` varchar(191) NOT NULL,
+  `year` int(11) NOT NULL,
+  `wheelId` int(11) NOT NULL,
+  `createdAt` datetime(3) NOT NULL DEFAULT current_timestamp(3),
+  PRIMARY KEY (`id`),
+  KEY `Car_wheelId_fkey` (`wheelId`),
+  CONSTRAINT `Car_wheelId_fkey` FOREIGN KEY (`wheelId`) REFERENCES `wheel` (`id`) ON UPDATE CASCADE
+) ENGINE=InnoDB AUTO_INCREMENT=20 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `car`
+--
+
+LOCK TABLES `car` WRITE;
+/*!40000 ALTER TABLE `car` DISABLE KEYS */;
+INSERT INTO `car` VALUES (3,'Alfa Romeo Stelvio Quadrifoglio',2019,5,'2025-09-11 01:06:50.466'),(4,'Audi A4 Avant B9',2016,5,'2025-09-11 01:18:22.486'),(5,'Audi E-Tron GT Quattro',2022,5,'2025-09-11 01:25:38.471'),(7,'BMW 2er Coupe G42',2022,5,'2025-09-11 01:29:42.666'),(8,'BMW X3 F25',2015,16,'2025-09-11 01:32:22.570'),(9,'Ferrari F8 Tributo F142',2019,5,'2025-09-11 01:36:57.065'),(11,'Honda Civic Type R FE',2020,5,'2025-09-11 01:41:29.924'),(12,'Ferrari Testarossa F512',1992,5,'2025-09-11 01:42:17.011'),(13,'KIA Stinger CK',2018,5,'2025-09-11 01:45:33.998'),(14,'VW ID Buzz EB',2024,16,'2025-09-11 01:48:20.865'),(15,'Ford Mustang Mach-E LSK',2021,5,'2025-09-11 01:50:15.922'),(16,'Cupra Formentor KM',2020,5,'2025-09-11 01:53:29.956'),(17,'BMW M3 Competition G80',2021,5,'2025-09-11 01:55:12.421'),(18,'BMW M8 Competition Cabriolet F93',2020,5,'2025-09-11 01:56:42.390'),(19,'Chevrolet Corvette C8 Y2XC',2024,5,'2025-09-11 01:59:28.798');
+/*!40000 ALTER TABLE `car` ENABLE KEYS */;
+UNLOCK TABLES;
+/*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
+
+/*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
+/*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
+/*!40014 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS */;
+/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
+/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
+/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+/*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
+
+-- Dump completed on 2025-09-10 23:52:10
