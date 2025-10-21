@@ -1,6 +1,6 @@
 # BBS Store
 
-Site Gerado apenas para propósitos acadêmicos, todos os direitos reservados a BBS.
+Site Gerado apenas para propósitos acadêmicos, todos os direitos reservados a BBS. (O projeto possui imagens com direitos autorais).
 
 Este repositório contém a aplicação BBS Store. Siga os passos abaixo para configurar o banco de dados e executar o projeto em ambiente local.
 
@@ -42,18 +42,23 @@ CREATE DATABASE bbs_store;
 5. Clique em “Start Import”
 6. Aguarde a conclusão e verifique se as tabelas e dados foram importados corretamente.
 
-## 4) Variáveis de ambiente (opcional mas recomendado)
+## 4) Variáveis de ambiente (opcional, mas recomendado)
 
-# Ajuste conforme seu ambiente local
+Crie um arquivo `.env` na raiz do projeto e ajuste conforme seu ambiente local:
+
+```dotenv
+# 1) Ajuste conforme seu ambiente local
 DATABASE_URL="mysql://root:<SUA_SENHA>@localhost:3306/bbs_store"
 
-# URLs não são segredos, mas mantenha coerentes com seu ambiente
+# 2) URLs não são segredos, mas mantenha coerentes com seu ambiente
 AUTH_URL="http://localhost:3000"
 NEXTAUTH_URL="http://localhost:3000"
 
-# Gere um secret seguro e cole aqui
-# macOS/Linux:  openssl rand -base64 32
-# Node.js:      node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
+# 3) Gere um secret seguro e cole aqui
+# macOS/Linux:
+#   openssl rand -base64 32
+# Node.js:
+#   node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
 AUTH_SECRET="<GERAR_E_COLOCAR_AQUI>"
 NEXTAUTH_SECRET="${AUTH_SECRET}"
 ```
